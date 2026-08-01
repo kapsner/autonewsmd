@@ -14,12 +14,12 @@ repos:
     - id: detect-private-key
 
   - repo: https://github.com/lorenzwalthert/precommit
-    rev: v0.4.3.9020
+    rev: v0.4.3.9030
     hooks:
     - id: no-browser-statement
 
   - repo: https://github.com/uker-troi-lab/commit_hooks.git
-    rev: v0.0.1
+    rev: v0.4.13
     hooks:
     - id: check-commit-msg
 

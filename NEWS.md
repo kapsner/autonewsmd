@@ -2,12 +2,19 @@
 
 # autonewsmd NEWS
 
-## Unreleased (2026-01-28)
+## Unreleased (2026-08-01)
+
+#### Other changes
+
+- updated renv for commit-hooks
+  ([486c71b](https://github.com/kapsner/autonewsmd/tree/486c71bb1d1a52a3c7c28978b064da1deab270fa))
+
+## v0.1.0.9004 (2026-01-28)
 
 #### Other changes
 
 - switched to system2 to execute system commands
-  ([71e0520](https://github.com/kapsner/autonewsmd/tree/71e052008b642bfd45b2225a8b55a90f4f92b2f6))
+  ([31131a2](https://github.com/kapsner/autonewsmd/tree/31131a2efbe141c3747978f3457c549cbc47efda))
 
 ## v0.1.0.9003 (2026-01-27)
 
