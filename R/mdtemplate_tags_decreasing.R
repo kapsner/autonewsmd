@@ -19,22 +19,32 @@ mdtemplate_tags_decreasing <- function(repo_list, change_hierarchy, repo_url) {
   for (tag in names(repo_list)) {
     rl <- repo_list[[tag]]
     cat(paste0("\n## ", tag, " (", rl[["latest_date"]], ")"), "\n\n")
-    for (chg in change_hierarchy) {
-      # get commits of type with a clean summary (ensuring formatting according
-      # to conventional commit style)
-      chg_commits <- rl$commits[
-        get("type") == chg & !is.na(get("clean_summary")),
-      ]
-      if (nrow(chg_commits) > 0) {
-        cat(paste0("\n#### ", chg), "\n\n")
-        for (chg_row in seq_len(nrow(chg_commits))) {
-          # create commit list
-          cat(paste0(
-            "- ", chg_commits[chg_row, get("clean_summary")], " ([",
-            chg_commits[chg_row, get("sha_seven")], "](",
-            file.path(repo_url, "tree", chg_commits[chg_row, get("sha")],
-                      fsep = "/"), "))"
-          ), "\n")
+    commits <- rl[["commits"]]
+    if (!is.null(commits) && nrow(commits) > 0) {
+      required_cols <- c("type", "clean_summary", "sha_seven", "sha")
+      stopifnot(
+        "`commits` is missing required columns" =
+          all(required_cols %in% names(commits))
+      )
+      for (chg in change_hierarchy) {
+        # get commits of type with a clean summary (ensuring formatting
+        # according to conventional commit style)
+        chg_idx <- which(
+          !is.na(commits[["type"]]) &
+            commits[["type"]] == chg &
+            !is.na(commits[["clean_summary"]])
+        )
+        if (length(chg_idx) > 0) {
+          cat(paste0("\n#### ", chg), "\n\n")
+          for (chg_row in chg_idx) {
+            # create commit list
+            cat(paste0(
+              "- ", commits[["clean_summary"]][chg_row], " ([",
+              commits[["sha_seven"]][chg_row], "](",
+              file.path(repo_url, "tree", commits[["sha"]][chg_row],
+                        fsep = "/"), "))"
+            ), "\n")
+          }
         }
       }
     }
