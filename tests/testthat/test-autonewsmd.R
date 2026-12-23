@@ -225,3 +225,91 @@ test_that("correct functioning of autonewsmd", {
     unlink(path, recursive = TRUE)
   }
 })
+
+test_that("mdtemplate_tags_decreasing works after manual table edits", {
+  commits_dt <- data.table::data.table(
+    sha = c("1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "2222222bbbbbbb"),
+    sha_seven = c("1111111", "2222222"),
+    type = list("New features", NULL),
+    clean_summary = c("added manual item", NA_character_)
+  )
+  commits_df <- data.frame(
+    sha = c(
+      "1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "2222222bbbbbbb",
+      "3333333ccccccc"
+    ),
+    sha_seven = c("1111111", "2222222", "3333333"),
+    type = c("New features", NA_character_, "New features"),
+    clean_summary = c("added manual item", "ignored item", NA_character_),
+    stringsAsFactors = FALSE
+  )
+
+  change_hierarchy <- c("Breaking changes", "New features", "Bug fixes")
+  repo_url <- "https://example.org/git2r/foobar"
+
+  out_dt <- capture_output_lines({
+    mdtemplate_tags_decreasing(
+      repo_list = list(
+        Unreleased = list(
+          commits = commits_dt,
+          latest_date = "2025-01-01",
+          full_changes = NULL
+        )
+      ),
+      change_hierarchy = change_hierarchy,
+      repo_url = repo_url
+    )
+  })
+
+  out_df <- capture_output_lines({
+    mdtemplate_tags_decreasing(
+      repo_list = list(
+        Unreleased = list(
+          commits = commits_df,
+          latest_date = "2025-01-01",
+          full_changes = NULL
+        )
+      ),
+      change_hierarchy = change_hierarchy,
+      repo_url = repo_url
+    )
+  })
+
+  expect_equal(out_df, out_dt)
+  expect_true(any(grepl("added manual item", out_df)))
+  expect_false(any(grepl("ignored item", out_df)))
+  expect_false(any(grepl("3333333", out_df)))
+
+  out_empty <- capture_output_lines({
+    mdtemplate_tags_decreasing(
+      repo_list = list(
+        Unreleased = list(
+          commits = commits_df[0, ],
+          latest_date = "2025-01-01",
+          full_changes = NULL
+        )
+      ),
+      change_hierarchy = change_hierarchy,
+      repo_url = repo_url
+    )
+  })
+  expect_true(any(grepl("## Unreleased \\(2025-01-01\\)", out_empty)))
+
+  expect_error(
+    capture_output_lines({
+      mdtemplate_tags_decreasing(
+        repo_list = list(
+          Unreleased = list(
+            commits = data.frame(summary = "missing cols"),
+            latest_date = "2025-01-01",
+            full_changes = NULL
+          )
+        ),
+        change_hierarchy = change_hierarchy,
+        repo_url = repo_url
+      )
+    }),
+    regexp = "missing required columns"
+  )
+})
